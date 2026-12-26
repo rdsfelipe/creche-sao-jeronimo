@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* compensa a navbar fixa na rolagem por ancora */
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  /* foco visivel pra acessibilidade qnd navegar pelo teclado */
+  :focus-visible {
+    outline: 2px solid #035772;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* container mais amplo ocupando a tela toda com respiro nas bordas (trava so em telas ultrawide) */
+  .container-pagina {
+    @apply w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20;
+  }
+
+  /* efeito parallax em CSS puro - liga so no desktop pq no mobile o background-fixed costuma bugar */
+  .parallax-bg {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+  }
+
+  @media (min-width: 768px) {
+    .parallax-bg {
+      background-attachment: fixed;
+    }
+  }
+}
