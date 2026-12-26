@@ -1,6 +1,13 @@
-// url do Web App publicado no Google Apps Script (planilha do Google Sheets)
-export const GOOGLE_SHEETS_URL =
-  "https://script.google.com/macros/s/AKfycbz8dGx-occ3qF8dmPIn1j1vINK7OvnYiQl1ggBeCP5eTnt8xpzCZINl-qD6Apg8EEOguA/exec";
+// configuracao do Google Forms usado no formulario de contato
+export const GOOGLE_FORMS_CONFIG = {
+  actionUrl:
+    "https://docs.google.com/forms/d/e/1FAIpQLSfLRZBiY8kXqHOJQJNcmPhTWvpEaZfg9jwqr5m1Y2PHX7kM-g/formResponse",
+  campos: {
+    nome: "entry.832996572",
+    interesse: "entry.1852416695",
+    mensagem: "entry.571550086",
+  },
+};
 
 // arquivo central com os dados publicos da creche e textos da pagina
 // se algum campo de contato ficar vazio (""), a tela oculta ele sozinha

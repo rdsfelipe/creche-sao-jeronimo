@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { TbBrandWhatsapp, TbBrandFacebook } from 'react-icons/tb'
 import Navbar from './components/Navbar'
-import { dados, GOOGLE_SHEETS_URL } from './data/dados'
+import { dados, GOOGLE_FORMS_CONFIG } from './data/dados'
 
 // mapeando os nomes de icones definidos no dados.js pros componentes do lucide
 const iconesLucide = {
@@ -36,19 +36,8 @@ const iconesLucide = {
   Users,
 }
 
-// formata a data local no padrao dd/mm/aaaa HH:mm pra enviar junto na planilha
-function formatarDataHoraLocal(data = new Date()) {
-  const pad = (n) => String(n).padStart(2, '0')
-  const dia = pad(data.getDate())
-  const mes = pad(data.getMonth() + 1)
-  const ano = data.getFullYear()
-  const hora = pad(data.getHours())
-  const min = pad(data.getMinutes())
-  return `${dia}/${mes}/${ano} ${hora}:${min}`
-}
-
 export default function App() {
-  // estados do formulario de contato (envia direto pro Google Sheets via Apps Script)
+  // estados do formulario de contato (envia direto pro Google Forms)
   const [nomeForm, setNomeForm] = useState('')
   const [interacaoForm, setInteracaoForm] = useState('Quero fazer uma doação')
   const [comentarioForm, setComentarioForm] = useState('')
@@ -65,9 +54,9 @@ export default function App() {
       return
     }
 
-    if (!GOOGLE_SHEETS_URL || !GOOGLE_SHEETS_URL.trim()) {
+    if (!GOOGLE_FORMS_CONFIG?.actionUrl?.trim()) {
       setErroForm(
-        'O formulário ainda não está conectado à planilha. Por enquanto, fale direto pelo WhatsApp.'
+        'O formulário ainda não está conectado ao Google Forms. Por enquanto, fale direto pelo WhatsApp.'
       )
       setSucessoForm(false)
       return
@@ -78,30 +67,25 @@ export default function App() {
     setEnviando(true)
 
     try {
-      // usa text/plain e credentials: 'omit' pra evitar preflight CORS e conflito de multi-login Google
-      const resposta = await fetch(GOOGLE_SHEETS_URL.trim(), {
-        method: 'POST',
-        redirect: 'follow',
-        credentials: 'omit',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          dataHora: formatarDataHoraLocal(),
-          nome: nomeForm.trim(),
-          interesse: interacaoForm,
-          mensagem: comentarioForm.trim(),
-        }),
-      })
+      const params = new URLSearchParams()
+      params.append(GOOGLE_FORMS_CONFIG.campos.nome, nomeForm.trim())
+      params.append(GOOGLE_FORMS_CONFIG.campos.interesse, interacaoForm)
+      params.append(GOOGLE_FORMS_CONFIG.campos.mensagem, comentarioForm.trim())
 
-      if (!resposta.ok) {
-        throw new Error(`Erro HTTP ${resposta.status}`)
-      }
+      // usa no-cors porque o Google Forms nao retorna headers CORS
+      await fetch(GOOGLE_FORMS_CONFIG.actionUrl.trim(), {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: params.toString(),
+      })
 
       setNomeForm('')
       setInteracaoForm('Quero fazer uma doação')
       setComentarioForm('')
       setSucessoForm(true)
     } catch (err) {
-      console.error('Erro ao enviar mensagem pro Google Sheets:', err)
+      console.error('Erro ao enviar mensagem pro Google Forms:', err)
       setErroForm(
         'Não foi possível enviar agora. Tente novamente em instantes ou chame direto no WhatsApp.'
       )

@@ -44,7 +44,7 @@ npm run build
 
 ## Onde editar os dados e integrar o formulário
 
-Os textos da página, imagens, contatos e a constante `GOOGLE_SHEETS_URL` (para registrar as mensagens do formulário em uma planilha via Google Apps Script) ficam centralizados em:
+Os textos da página, imagens, contatos e a constante `GOOGLE_FORMS_CONFIG` (para registrar as mensagens do formulário direto no Google Forms) ficam centralizados em:
 
 - `src/data/dados.js`
 
